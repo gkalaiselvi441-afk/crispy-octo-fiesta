@@ -1,0 +1,127 @@
+!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #142b50;
+        }
+
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        input {
+            width: 95%;
+            padding: 12px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: #142b50;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #142b50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>STUDENT MANAGEMENT SYSTEM</h1>
+
+<div class="container">
+    <h2>Student Details</h2>
+
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="text" id="regno" placeholder="Register Number">
+    <input type="number" id="mark" placeholder="Total Marks (Out of 500)">
+    <input type="number" id="attendance" placeholder="Attendance (%)">
+
+    <button onclick="addStudent()">Save Details</button>
+</div>
+
+<h2 align="center">Student Records</h2>
+
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Reg No</th>
+        <th>Mark</th>
+        <th>Percentage</th>
+        <th>Attendance</th>
+    </tr>
+    <tbody id="studentList"></tbody>
+</table>
+
+<script>
+function addStudent() {
+    let name = document.getElementById("name").value;
+    let regno = document.getElementById("regno").value;
+    let mark = Number(document.getElementById("mark").value);
+    let attendance = Number(document.getElementById("attendance").value);
+
+    if (!name || !regno ||
+        document.getElementById("mark").value === "" ||
+        document.getElementById("attendance").value === "") {
+        alert("Please fill all details");
+        return;
+    }
+
+    if (mark < 0 || mark > 500 || attendance < 0 || attendance > 100) {
+        alert("Enter valid details");
+        return;
+    }
+
+    let percentage = (mark / 500) * 100;
+
+    let row = document.createElement("tr");
+
+    [name, regno, mark, percentage.toFixed(2) + "%", attendance + "%"]
+    .forEach(value => {
+        let td = document.createElement("td");
+        td.textContent = value;
+        row.appendChild(td);
+    });
+
+    document.getElementById("studentList").appendChild(row);
+
+    document.getElementById("name").value = "";
+    document.getElementById("regno").value = "";
+    document.getElementById("mark").value = "";
+    document.getElementById("attendance").value = "";
+}
+</script>
+
+</body>
+</html>
