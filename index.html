@@ -1,99 +1,102 @@
-!DOCTYPE html>
+
+<!DOCTYPE html>
 <html>
 <head>
-    <title>Student Management System</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #eef2f7;
-            padding: 30px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #142b50;
-        }
-
-        .container {
-            background: white;
-            max-width: 500px;
-            margin: auto;
-            padding: 25px;
-            border-radius: 12px;
-        }
-
-        input {
-            width: 95%;
-            padding: 12px;
-            margin: 8px 0;
-        }
-
-        button {
-            background: #142b50;
-            color: white;
-            padding: 12px;
-            width: 100%;
-            border: none;
-            cursor: pointer;
-        }
-
-        table {
-            width: 100%;
-            margin-top: 25px;
-            background: white;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            border: 1px solid #ccc;
-            padding: 10px;
-            text-align: center;
-        }
-
-        th {
-            background: #142b50;
-            color: white;
-        }
-    </style>
+<title>Student Management System</title>
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f7;
+    padding: 30px;
+}
+h1 {
+    text-align: center;
+    color: #142b50;
+}
+.container {
+    background: white;
+    max-width: 500px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 12px;
+}
+input {
+    width: 95%;
+    padding: 12px;
+    margin: 8px 0;
+}
+button {
+    background: #142b50;
+    color: white;
+    padding: 12px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.container button {
+    width: 100%;
+}
+table {
+    width: 100%;
+    margin-top: 25px;
+    background: white;
+    border-collapse: collapse;
+}
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+th {
+    background: #142b50;
+    color: white;
+}
+</style>
 </head>
+
 <body>
 
 <h1>STUDENT MANAGEMENT SYSTEM</h1>
 
 <div class="container">
-    <h2>Student Details</h2>
+<h2>Student Details</h2>
 
-    <input type="text" id="name" placeholder="Student Name">
-    <input type="text" id="regno" placeholder="Register Number">
-    <input type="number" id="mark" placeholder="Total Marks (Out of 500)">
-    <input type="number" id="attendance" placeholder="Attendance (%)">
+<input type="text" id="name" placeholder="Student Name">
+<input type="text" id="regno" placeholder="Register Number">
+<input type="number" id="mark" placeholder="Total Marks (Out of 500)">
+<input type="number" id="attendance" placeholder="Attendance (%)">
 
-    <button onclick="addStudent()">Save Details</button>
+<button onclick="addStudent()">Save Details</button>
 </div>
 
 <h2 align="center">Student Records</h2>
 
 <table>
-    <tr>
-        <th>Name</th>
-        <th>Reg No</th>
-        <th>Mark</th>
-        <th>Percentage</th>
-        <th>Attendance</th>
-    </tr>
-    <tbody id="studentList"></tbody>
+<thead>
+<tr>
+<th>Name</th>
+<th>Reg No</th>
+<th>Mark</th>
+<th>Percentage</th>
+<th>Attendance</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="studentList"></tbody>
 </table>
 
 <script>
 function addStudent() {
-    let name = document.getElementById("name").value;
-    let regno = document.getElementById("regno").value;
-    let mark = Number(document.getElementById("mark").value);
-    let attendance = Number(document.getElementById("attendance").value);
 
-    if (!name || !regno ||
-        document.getElementById("mark").value === "" ||
-        document.getElementById("attendance").value === "") {
+    let name = document.getElementById("name").value.trim();
+    let regno = document.getElementById("regno").value.trim();
+    let markValue = document.getElementById("mark").value;
+    let attendanceValue = document.getElementById("attendance").value;
+
+    let mark = Number(markValue);
+    let attendance = Number(attendanceValue);
+
+    if (!name || !regno || markValue === "" || attendanceValue === "") {
         alert("Please fill all details");
         return;
     }
@@ -113,6 +116,25 @@ function addStudent() {
         td.textContent = value;
         row.appendChild(td);
     });
+
+    let action = document.createElement("td");
+    let viewButton = document.createElement("button");
+
+    viewButton.textContent = "View Details";
+
+    viewButton.onclick = function() {
+        alert(
+            "STUDENT DETAILS\n\n" +
+            "Name: " + name + "\n" +
+            "Register Number: " + regno + "\n" +
+            "Mark: " + mark + "/500\n" +
+            "Percentage: " + percentage.toFixed(2) + "%\n" +
+            "Attendance: " + attendance + "%"
+        );
+    };
+
+    action.appendChild(viewButton);
+    row.appendChild(action);
 
     document.getElementById("studentList").appendChild(row);
 
