@@ -7,70 +7,66 @@
 body {
     font-family: Arial;
     background: #eef2f7;
-    padding: 30px;
-}
-h1 {
-    text-align: center;
-    color: #142b50;
-}
-.container {
-    background: white;
-    max-width: 500px;
-    margin: auto;
     padding: 25px;
-    border-radius: 12px;
+}
+h1,h2 { text-align:center; color:#142b50; }
+.container {
+    background:white;
+    max-width:500px;
+    margin:auto;
+    padding:25px;
+    border-radius:12px;
 }
 input {
-    width: 95%;
-    padding: 12px;
-    margin: 8px 0;
+    width:95%;
+    padding:12px;
+    margin:8px 0;
 }
 button {
-    background: #142b50;
-    color: white;
-    padding: 12px;
-    border: none;
-    cursor: pointer;
-    border-radius: 5px;
+    background:#142b50;
+    color:white;
+    padding:10px;
+    border:0;
+    border-radius:5px;
+    cursor:pointer;
 }
-.container button {
-    width: 100%;
-}
+.container button { width:100%; }
 table {
-    width: 100%;
-    margin-top: 25px;
-    background: white;
-    border-collapse: collapse;
+    width:100%;
+    margin-top:25px;
+    background:white;
+    border-collapse:collapse;
 }
-th, td {
-    border: 1px solid #ccc;
-    padding: 10px;
-    text-align: center;
+th,td {
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
 }
-th {
-    background: #142b50;
-    color: white;
+th { background:#142b50; color:white; }
+#profile {
+    display:none;
+    background:white;
+    max-width:500px;
+    margin:25px auto;
+    padding:25px;
+    border-radius:12px;
 }
 </style>
 </head>
-
 <body>
 
 <h1>STUDENT MANAGEMENT SYSTEM</h1>
 
 <div class="container">
 <h2>Student Details</h2>
-
-<input type="text" id="name" placeholder="Student Name">
-<input type="text" id="regno" placeholder="Register Number">
-<input type="number" id="mark" placeholder="Total Marks (Out of 500)">
-<input type="number" id="attendance" placeholder="Attendance (%)">
-
+<input id="name" placeholder="Student Name">
+<input id="regno" placeholder="Register Number">
+<input id="mark" type="number" placeholder="Total Marks (500)">
+<input id="attendance" type="number" placeholder="Attendance (%)">
 <button onclick="addStudent()">Save Details</button>
 </div>
 
-<h2 align="center">Student Records</h2>
-
+<h2>Student Records</h2>
 <table>
 <thead>
 <tr>
@@ -85,9 +81,21 @@ th {
 <tbody id="studentList"></tbody>
 </table>
 
-<script>
-function addStudent() {
+<div id="profile">
+<h2>STUDENT PROFILE</h2>
+<p><b>Name:</b> <span id="pname"></span></p>
+<p><b>Register Number:</b> <span id="pregno"></span></p>
+<p><b>Total Marks:</b> <span id="pmark"></span></p>
+<p><b>Percentage:</b> <span id="ppercentage"></span></p>
+<p><b>Attendance:</b> <span id="pattendance"></span></p>
+<p><b>Status:</b> <span id="pstatus"></span></p>
+<button onclick="closeProfile()">Close Profile</button>
+</div>
 
+<script>
+let students = [];
+
+function addStudent() {
     let name = document.getElementById("name").value.trim();
     let regno = document.getElementById("regno").value.trim();
     let markValue = document.getElementById("mark").value;
@@ -97,7 +105,7 @@ function addStudent() {
     let attendance = Number(attendanceValue);
 
     if (!name || !regno || markValue === "" || attendanceValue === "") {
-        alert("Please fill all details");
+        alert("Fill all details");
         return;
     }
 
@@ -106,42 +114,65 @@ function addStudent() {
         return;
     }
 
-    let percentage = (mark / 500) * 100;
-
-    let row = document.createElement("tr");
-
-    [name, regno, mark, percentage.toFixed(2) + "%", attendance + "%"]
-    .forEach(value => {
-        let td = document.createElement("td");
-        td.textContent = value;
-        row.appendChild(td);
-    });
-
-    let action = document.createElement("td");
-    let viewButton = document.createElement("button");
-
-    viewButton.textContent = "View Details";
-
-    viewButton.onclick = function() {
-        alert(
-            "STUDENT DETAILS\n\n" +
-            "Name: " + name + "\n" +
-            "Register Number: " + regno + "\n" +
-            "Mark: " + mark + "/500\n" +
-            "Percentage: " + percentage.toFixed(2) + "%\n" +
-            "Attendance: " + attendance + "%"
-        );
+    let student = {
+        name, regno, mark, attendance,
+        percentage: (mark / 500) * 100
     };
 
-    action.appendChild(viewButton);
-    row.appendChild(action);
-
-    document.getElementById("studentList").appendChild(row);
+    students.push(student);
+    displayStudents();
 
     document.getElementById("name").value = "";
     document.getElementById("regno").value = "";
     document.getElementById("mark").value = "";
     document.getElementById("attendance").value = "";
+}
+
+function displayStudents() {
+    let list = document.getElementById("studentList");
+    list.innerHTML = "";
+
+    students.forEach((student, index) => {
+        let row = document.createElement("tr");
+
+        [student.name, student.regno, student.mark,
+         student.percentage.toFixed(2) + "%",
+         student.attendance + "%"].forEach(value => {
+            let td = document.createElement("td");
+            td.textContent = value;
+            row.appendChild(td);
+        });
+
+        let action = document.createElement("td");
+        let btn = document.createElement("button");
+        btn.textContent = "View Details";
+        btn.onclick = () => viewProfile(index);
+
+        action.appendChild(btn);
+        row.appendChild(action);
+        list.appendChild(row);
+    });
+}
+
+function viewProfile(index) {
+    let s = students[index];
+
+    document.getElementById("pname").textContent = s.name;
+    document.getElementById("pregno").textContent = s.regno;
+    document.getElementById("pmark").textContent = s.mark + "/500";
+    document.getElementById("ppercentage").textContent =
+        s.percentage.toFixed(2) + "%";
+    document.getElementById("pattendance").textContent =
+        s.attendance + "%";
+    document.getElementById("pstatus").textContent =
+        s.mark >= 250 ? "Pass" : "Fail";
+
+    document.getElementById("profile").style.display = "block";
+    document.getElementById("profile").scrollIntoView();
+}
+
+function closeProfile() {
+    document.getElementById("profile").style.display = "none";
 }
 </script>
 
