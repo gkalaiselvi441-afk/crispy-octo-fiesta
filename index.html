@@ -10,10 +10,10 @@ body {
     padding: 25px;
 }
 h1,h2 { text-align:center; color:#142b50; }
-.container {
+.container, #report {
     background:white;
-    max-width:500px;
-    margin:auto;
+    max-width:550px;
+    margin:20px auto;
     padding:25px;
     border-radius:12px;
 }
@@ -29,6 +29,7 @@ button {
     border:0;
     border-radius:5px;
     cursor:pointer;
+    margin:3px;
 }
 .container button { width:100%; }
 table {
@@ -43,13 +44,18 @@ th,td {
     text-align:center;
 }
 th { background:#142b50; color:white; }
-#profile {
-    display:none;
-    background:white;
-    max-width:500px;
-    margin:25px auto;
-    padding:25px;
-    border-radius:12px;
+#report { display:none; }
+@media print {
+    body * { visibility:hidden; }
+    #report, #report * { visibility:visible; }
+    #report {
+        display:block;
+        position:absolute;
+        left:0;
+        top:0;
+        width:85%;
+    }
+    #report button { display:none; }
 }
 </style>
 </head>
@@ -81,15 +87,19 @@ th { background:#142b50; color:white; }
 <tbody id="studentList"></tbody>
 </table>
 
-<div id="profile">
-<h2>STUDENT PROFILE</h2>
-<p><b>Name:</b> <span id="pname"></span></p>
-<p><b>Register Number:</b> <span id="pregno"></span></p>
-<p><b>Total Marks:</b> <span id="pmark"></span></p>
-<p><b>Percentage:</b> <span id="ppercentage"></span></p>
-<p><b>Attendance:</b> <span id="pattendance"></span></p>
-<p><b>Status:</b> <span id="pstatus"></span></p>
-<button onclick="closeProfile()">Close Profile</button>
+<div id="report">
+<h2>STUDENT ACADEMIC REPORT</h2>
+<hr>
+<p><b>Student Name:</b> <span id="rname"></span></p>
+<p><b>Register Number:</b> <span id="rregno"></span></p>
+<p><b>Total Marks:</b> <span id="rmark"></span></p>
+<p><b>Percentage:</b> <span id="rpercentage"></span></p>
+<p><b>Attendance:</b> <span id="rattendance"></span></p>
+<p><b>Result:</b> <span id="rstatus"></span></p>
+<hr>
+<p>Student Academic Performance Report</p>
+<button onclick="window.print()">Print Report</button>
+<button onclick="closeReport()">Close</button>
 </div>
 
 <script>
@@ -98,13 +108,13 @@ let students = [];
 function addStudent() {
     let name = document.getElementById("name").value.trim();
     let regno = document.getElementById("regno").value.trim();
-    let markValue = document.getElementById("mark").value;
-    let attendanceValue = document.getElementById("attendance").value;
+    let mv = document.getElementById("mark").value;
+    let av = document.getElementById("attendance").value;
 
-    let mark = Number(markValue);
-    let attendance = Number(attendanceValue);
+    let mark = Number(mv);
+    let attendance = Number(av);
 
-    if (!name || !regno || markValue === "" || attendanceValue === "") {
+    if (!name || !regno || mv === "" || av === "") {
         alert("Fill all details");
         return;
     }
@@ -114,12 +124,11 @@ function addStudent() {
         return;
     }
 
-    let student = {
+    students.push({
         name, regno, mark, attendance,
-        percentage: (mark / 500) * 100
-    };
+        percentage: mark / 500 * 100
+    });
 
-    students.push(student);
     displayStudents();
 
     document.getElementById("name").value = "";
@@ -132,47 +141,46 @@ function displayStudents() {
     let list = document.getElementById("studentList");
     list.innerHTML = "";
 
-    students.forEach((student, index) => {
+    students.forEach((s, i) => {
         let row = document.createElement("tr");
 
-        [student.name, student.regno, student.mark,
-         student.percentage.toFixed(2) + "%",
-         student.attendance + "%"].forEach(value => {
+        [s.name, s.regno, s.mark,
+         s.percentage.toFixed(2) + "%",
+         s.attendance + "%"].forEach(value => {
             let td = document.createElement("td");
             td.textContent = value;
             row.appendChild(td);
         });
 
         let action = document.createElement("td");
-        let btn = document.createElement("button");
-        btn.textContent = "View Details";
-        btn.onclick = () => viewProfile(index);
-
-        action.appendChild(btn);
+        let view = document.createElement("button");
+        view.textContent = "View Report";
+        view.onclick = () => showReport(i);
+        action.appendChild(view);
         row.appendChild(action);
         list.appendChild(row);
     });
 }
 
-function viewProfile(index) {
-    let s = students[index];
+function showReport(i) {
+    let s = students[i];
 
-    document.getElementById("pname").textContent = s.name;
-    document.getElementById("pregno").textContent = s.regno;
-    document.getElementById("pmark").textContent = s.mark + "/500";
-    document.getElementById("ppercentage").textContent =
+    document.getElementById("rname").textContent = s.name;
+    document.getElementById("rregno").textContent = s.regno;
+    document.getElementById("rmark").textContent = s.mark + "/500";
+    document.getElementById("rpercentage").textContent =
         s.percentage.toFixed(2) + "%";
-    document.getElementById("pattendance").textContent =
+    document.getElementById("rattendance").textContent =
         s.attendance + "%";
-    document.getElementById("pstatus").textContent =
+    document.getElementById("rstatus").textContent =
         s.mark >= 250 ? "Pass" : "Fail";
 
-    document.getElementById("profile").style.display = "block";
-    document.getElementById("profile").scrollIntoView();
+    document.getElementById("report").style.display = "block";
+    document.getElementById("report").scrollIntoView();
 }
 
-function closeProfile() {
-    document.getElementById("profile").style.display = "none";
+function closeReport() {
+    document.getElementById("report").style.display = "none";
 }
 </script>
 
